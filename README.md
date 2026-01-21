@@ -1,6 +1,6 @@
 # 原神祈愿记录导出工具
 
-中文 | [English](https://github.com/biuuu/genshin-wish-export/blob/main/docs/README_EN.md)
+中文 | [English](./docs/README_EN.md)
 
 一个使用 Electron 制作的小工具，需要在 Windows 64位操作系统上运行。
 
@@ -9,6 +9,47 @@
 工具会在当前目录下的 `userData` 文件夹里保存数据，获取到新的祈愿记录时，会与本地数据合并后保存。
 
 需要更详细的数据分析，可以在导出 Excel 文件后使用这个项目的网页：[链接](https://github.com/voderl/genshin-gacha-analyzer)
+
+## 功能特性
+
+### 多视图数据展示
+
+- **数据概览** - 以饼图和详细数据卡片展示各卡池的抽卡统计
+
+  ![数据概览](/docs/preview.png)
+
+- **五星统计** - 汇总展示所有卡池中获得的5星角色和武器，按获取次数排序
+
+  ![五星统计](/docs/preview-total.png)
+
+- **时间线视图** - 可视化展示5星获取历史，包含：
+  - 横向柱状图显示每个5星的抽数间隔
+  - 当前抽卡进度条，根据卡池类型自动调整保底数值（角色池90抽，武器池80抽）
+  - 颜色渐变显示距离保底的接近程度
+  - 自动标注「歪」的5星角色（仅限角色活动池301/400）
+
+  ![时间线视图](/docs/preview-timeline.png)
+
+- **表格视图** - 详细的5星记录表格，支持：
+  - 分页浏览（默认每页50条）
+  - 按时间、抽数排序
+  - 自动标注大小保底和「歪」的情况
+  - 根据软保底阈值显示抽数颜色（武器池63抽，角色池72抽）
+
+  ![表格视图](/docs/preview-table.png)
+
+- **分布统计** - 以柱状图展示1-90抽的出货分布情况
+
+  ![分布统计](/docs/preview-distribution.png)
+
+### 侧边栏导航
+
+- 可折叠的侧边栏菜单，支持快速切换各个视图
+- 自动保存折叠状态到本地存储
+
+### 国际化支持
+
+- 支持13种语言：简体中文、繁体中文、英语、日语、韩语、德语、西班牙语、法语、印度尼西亚语、葡萄牙语、俄语、泰语、越南语
 
 ## 从 Excel 恢复数据
 https://genshin-gacha-export.danmu9.com
@@ -24,7 +65,7 @@ https://genshin-gacha-export.danmu9.com
 
 ## 使用说明
 
-1. 下载工具后解压 - 下载地址: [Github](https://github.com/biuuu/genshin-wish-export/releases/latest/download/Genshin-Wish-Export.zip) / [蓝奏云](https://wwvt.lanzoum.com/b01zxlweh) 密码：gepz
+1. 下载工具后解压 - 下载地址: [Github](https://github.com/lshy1993/better-genshin-wish/releases/latest/download/Genshin-Wish-Export.zip)
 2. 打开游戏的祈愿历史记录
 
    ![祈愿历史记录](/docs/wish-history.png)
@@ -32,14 +73,14 @@ https://genshin-gacha-export.danmu9.com
 
    ![加载数据](/docs/load-data.png)
 
-   如果没出什么问题的话，你会看到正在读取数据的提示，最终效果如下图所示
+   如果没出什么问题的话，你会看到正在读取数据的提示。
 
-   <details>
-    <summary>展开图片</summary>
-
-   ![预览](/docs/preview.png)
-
-   </details>
+   加载完成后，可以通过左侧侧边栏切换不同的视图：
+   - 数据概览：查看各卡池的饼图和基础统计
+   - 五星统计：查看所有5星角色和武器的获取情况
+   - 时间线视图：可视化查看5星获取历史和当前进度
+   - 表格视图：详细的5星记录列表
+   - 分布统计：查看抽数分布情况
 
 如果需要导出多个账号的数据，可以点击旁边的加号按钮。
 
