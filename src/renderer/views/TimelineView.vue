@@ -17,14 +17,14 @@
     <div class="flex items-center justify-between mb-2">
       <span class="text-sm font-medium text-gray-700">{{ text.currentProgress }}</span>
       <span class="text-lg font-bold" :style="{ color: getProgressColor(currentPoolData.countMio) }">
-        {{ currentPoolData.countMio }} / 90 {{ text.wish }}
+        {{ currentPoolData.countMio }} / {{ getHardPity() }} {{ text.wish }}
       </span>
     </div>
     <div class="relative w-full h-8 bg-gray-200 rounded-full overflow-hidden">
       <div 
         class="absolute left-0 top-0 h-full transition-all duration-300 flex items-center justify-center text-white font-semibold text-sm"
         :style="{ 
-          width: `${Math.min((currentPoolData.countMio / 90) * 100, 100)}%`,
+          width: `${Math.min((currentPoolData.countMio / getHardPity()) * 100, 100)}%`,
           background: `linear-gradient(to right, #22c55e, ${getProgressColor(currentPoolData.countMio)})`
         }">
         <span v-if="currentPoolData.countMio >= 10">{{ currentPoolData.countMio }}</span>
@@ -32,7 +32,7 @@
     </div>
     <div class="flex justify-between text-xs text-gray-500 mt-1">
       <span>0</span>
-      <span>90</span>
+      <span>{{ getHardPity() }}</span>
     </div>
   </div>
   <!-- <pre>{{ JSON.stringify(currentPoolData, null, 2) }}</pre> -->
@@ -67,9 +67,20 @@ const props = defineProps({
 const text = computed(() => props.i18n.ui.data)
 const viewText = computed(() => props.i18n.ui.view)
 
-// 根据抽数计算渐变色（1抽=绿色，90抽=红色）
+// 根据卡池类型获取硬保底数值
+const getHardPity = () => {
+  // 302是武器池，硬保底80抽
+  if (selectedPool.value === '302') {
+    return 80;
+  }
+  // 角色池和其他池子都是90抽
+  return 90;
+}
+
+// 根据抽数计算渐变色
 const getProgressColor = (count) => {
-  const ratio = Math.min(count / 90, 1)
+  const maxPity = getHardPity();
+  const ratio = Math.min(count / maxPity, 1)
   // 从绿色(#22c55e)渐变到红色(#dc2626)
   // 使用HSL: 绿色hue=142, 红色hue=0
   const hue = 142 - (ratio * 142) // 从142度渐变到0度

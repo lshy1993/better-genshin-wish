@@ -34,6 +34,16 @@ const props = defineProps({
 
 const text = computed(() => props.i18n.ui.data);
 
+// 根据卡池类型获取软保底阈值
+const getSoftPityThreshold = () => {
+  // 302是武器池，软保底63抽
+  if (props.gachaType === '302') {
+    return 63;
+  }
+  // 角色池和其他池子都是72抽
+  return 72;
+};
+
 const chart = ref(null);
 
 // 常驻5星角色列表
@@ -192,8 +202,9 @@ const updateChart = throttle(() => {
         type: "bar",
         itemStyle: {
           color: (params) => {
-            // 小于72抽用绿色，其他用红色 (使用Tailwind配色)
-            return chartData.pulls[params.dataIndex] < 72 ? '#16a34a' : '#dc2626';
+            const threshold = getSoftPityThreshold();
+            // 武器池63抽以下绿色，角色池72抽以下绿色
+            return chartData.pulls[params.dataIndex] < threshold ? '#16a34a' : '#dc2626';
           },
         },
         label: {

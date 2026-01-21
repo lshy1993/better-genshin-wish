@@ -40,7 +40,7 @@
         width="80"
         sortable>
         <template #default="scope">
-          <span :class="{ 'text-green-600': scope.row.pulls < 72, 'text-red-600': scope.row.pulls >= 72 }">
+          <span :class="{ 'text-green-600': scope.row.pulls < getSoftPityThreshold(), 'text-red-600': scope.row.pulls >= getSoftPityThreshold() }">
             {{ scope.row.pulls }}
           </span>
         </template>
@@ -135,6 +135,16 @@ const pageSize = ref(50)
 
 // 当前选中的卡池索引（默认选择第一个卡池）
 const selectedPool = ref(Array.from(props.detail.keys())[0])
+
+// 根据卡池类型获取软保底阈值
+const getSoftPityThreshold = () => {
+  // 302是武器池，软保底63抽
+  if (selectedPool.value === '302') {
+    return 63;
+  }
+  // 角色池和其他池子都是72抽
+  return 72;
+}
 
 // 监听卡池切换，重置页码
 const resetPage = () => {
