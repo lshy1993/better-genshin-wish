@@ -1,6 +1,7 @@
 <template>
-  <div v-if="ui" class="relative">
-    <div class="flex justify-between">
+  <div v-if="ui" style="height: calc(100vh - 1rem);" class="flex flex-col overflow-hidden">
+    <!-- 顶部区域 -->
+    <div class="flex justify-between flex-shrink-0 p-2">
       <div>
         <el-button type="primary" :icon="state.status === 'init' ? 'milk-tea': 'refresh-right'" class="focus:outline-none" :disabled="!allowClick()" plain @click="fetchData()" :loading="state.status === 'loading'">{{state.status === 'init' ? ui.button.load: ui.button.update}}</el-button>
         <el-button icon="folder-opened" @click="saveExcel" class="focus:outline-none" :disabled="!gachaData"  type="success" plain>{{ui.button.excel}}</el-button>
@@ -33,16 +34,30 @@
         </el-dropdown>
       </div>
     </div>
-    <p class="text-gray-400 my-2 text-xs">{{hint}}<el-button @click="(state.showCacheCleanDlg=true)" v-if="state.authkeyTimeout" style="margin-left: 8px;" size="small" plain round>{{ui.button.solution}}</el-button></p>
-    <div v-if="detail" class="gap-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-4">
-      <div class="mb-4" v-for="(item, i) of detail" :key="i">
-        <div :class="{hidden: state.config.hideNovice && item[0] === '100'}">
-          <p class="text-center text-gray-600 my-2">{{typeMap.get(item[0])}}</p>
-          <pie-chart :data="item" :i18n="state.i18n" :typeMap="typeMap"></pie-chart>
-          <gacha-detail :i18n="state.i18n" :data="item" :typeMap="typeMap"></gacha-detail>
-        </div>
+    <p class="text-gray-400 my-2 text-xs flex-shrink-0">{{hint}}<el-button @click="(state.showCacheCleanDlg=true)" v-if="state.authkeyTimeout" style="margin-left: 8px;" size="small" plain round>{{ui.button.solution}}</el-button></p>
+    <!-- 下方左右布局区域 -->
+    <div v-if="detail" class="flex flex-1 overflow-hidden min-h-0">
+      <!-- 左侧菜单 -->
+      <SideMenu :i18n="state.i18n" v-model:activeView="state.currentView"></SideMenu>
+      <!-- 右侧内容区域 -->
+      <div class="flex-1 overflow-auto p-4">
+        <!-- 数据概览 -->
+        <OriginalView v-if="state.currentView === 'original'" :detail="detail" :typeMap="typeMap" :i18n="state.i18n" :config="state.config"></OriginalView>
+
+        <!-- 累计视图 -->
+        <StatisticsView v-else-if="state.currentView === 'statistics'" :detail="detail" :typeMap="typeMap" :i18n="state.i18n" :config="state.config"></StatisticsView>
+
+        <!--- 时间线视图 -->
+        <TimelineView v-else-if="state.currentView === 'timeline'" :detail="detail" :typeMap="typeMap" :i18n="state.i18n" :config="state.config"></TimelineView>
+        
+        <!-- 表格视图 -->
+        <TableView v-else-if="state.currentView === 'table'" :detail="detail" :typeMap="typeMap" :i18n="state.i18n" :config="state.config"></TableView>
+
+        <!--概率分布视图 -->
+        <DistributionView v-else-if="state.currentView === 'distribution'" :detail="detail" :typeMap="typeMap" :i18n="state.i18n" :config="state.config"></DistributionView>
       </div>
     </div>
+    <!-- 弹窗部分保持在最外层 -->
     <Setting v-show="state.showSetting" :i18n="state.i18n" @changeLang="getI18nData()" @close="showSetting(false)"
              @dataUpdated="readData(true)"></Setting>
     <el-dialog :title="ui.urlDialog.title" v-model="state.showUrlDlg" width="90%" custom-class="max-w-md">
@@ -73,8 +88,12 @@
 <script setup>
 const { ipcRenderer } = require('electron')
 import { reactive, computed, watch, onMounted } from 'vue'
-import PieChart from './components/PieChart.vue'
-import GachaDetail from './components/GachaDetail.vue'
+import SideMenu from './components/SideMenu.vue'
+import OriginalView from './views/OriginalView.vue'
+import TimelineView from './views/TimelineView.vue'
+import DistributionView from './views/DistributionView.vue'
+import TableView from './views/TableView.vue'
+import StatisticsView from './views/StatisticsView.vue'
 import Setting from './components/Setting.vue'
 import gachaDetail from './gachaDetail'
 import { version } from '../../package.json'
@@ -93,7 +112,8 @@ const state = reactive({
   showCacheCleanDlg: false,
   urlInput: '',
   authkeyTimeout: false,
-  config: {}
+  config: {},
+  currentView: 'original'
 })
 
 const ui = computed(() => {
